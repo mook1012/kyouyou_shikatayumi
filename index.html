@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>データ一覧</title>
+
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+    <style>
+        body { font-family: sans-serif; padding: 20px; background-color: #f9f9f9; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        table { width: 100%; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>データ一覧サイト</h2>
+    <table id="myTable" class="display">
+        <thead id="table-head"></thead>
+        <tbody id="table-body"></tbody>
+    </table>
+</div>
+
+<script>
+    // あなたのCSVURLを直接設定しています
+    const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5U69zRzAKhqRlr3yrIq9oDS98Ec0LyLmmtQlSD5mohjUIY9BGahCxTBrYKDXbJkRjR30B2LoHOKNX/pub?gid=1097117626&single=true&output=csv';
+
+    $(document).ready(function() {
+        Papa.parse(csvUrl, {
+            download: true,
+            header: true,
+            skipEmptyLines: true,
+            complete: function(results) {
+                const data = results.data;
+                if (data.length === 0) return;
+
+                const headers = Object.keys(data[0]);
+                let headerHtml = '<tr>';
+                headers.forEach(header => {
+                    headerHtml += `<th>${header}</th>`;
+                });
+                headerHtml += '</tr>';
+                $('#table-head').html(headerHtml);
+
+                $('#myTable').DataTable({
+                    data: data,
+                    columns: headers.map(header => ({ data: header })),
+                    language: {
+                        url: "https://cdn.datatables.net/plug-ins/1.13.6/i18n/ja.json"
+                    },
+                    pageLength: 50,
+                    responsive: true
+                });
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

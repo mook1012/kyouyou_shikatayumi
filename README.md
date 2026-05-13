@@ -1,1 +1,0 @@
-# kyouyou_shikatayumi
